@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from pagliacci.builder import build_pizza
+from pagliacci.builder import build_half_and_half, build_pizza
 from pagliacci.exceptions import PagliacciError
 from pagliacci.models import Menu, OrderLine
 
@@ -75,6 +75,17 @@ def test_add_regular_appends_topping_once(menu: Menu) -> None:
 def test_add_extra_doubles_topping(menu: Menu) -> None:
     line = build_pizza(menu, item="Original Cheese", size="13", extra=["Pepperoni"])
     assert line.Side1.Toppings == [TOP_PEPPERONI, TOP_PEPPERONI]
+
+
+def test_extra_of_a_recipe_topping_adds_it_once(menu: Menu) -> None:
+    # The recipe already has it once; a second entry would be "used too many times".
+    line = build_pizza(menu, item="Original Cheese", size="13", extra=["Mozzarella"])
+    assert line.Side1.Toppings == [TOP_MOZZARELLA]
+    half = build_half_and_half(
+        menu, side1_item="Original Cheese", side2_item="Original Cheese",
+        size="13", side2_extra=["Mozzarella"],
+    )
+    assert half.Side2.Toppings == [TOP_MOZZARELLA]
 
 
 def test_remove_default_emits_negative_id(menu: Menu) -> None:

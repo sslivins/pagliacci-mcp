@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pagliacci"
-version = "0.8.1"
+version = "0.8.2"
 description = "Python client + MCP server for the Pagliacci Pizza ordering API: menu, half-and-half builder, pricing, scheduling and order submission."
 readme = "README.md"
 requires-python = ">=3.11"

@@ -92,6 +92,7 @@ def build_submit_request(
         Delivery=delivery,
         DelType="CAR" if delivery else "PICK",
         Building=building,
+        Store=None if delivery else building,
         Guide=delivery_instructions if delivery else "",
         TempAddress=False,
         AltPhone=alt_phone if delivery else "",

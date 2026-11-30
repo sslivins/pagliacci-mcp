@@ -53,39 +53,12 @@ def build_pizza(
     cat, it = _resolve_item(menu, item)
     size_id = _resolve_size(cat, size)
 
-    add_list = list(add or [])
-    extra_list = list(extra or [])
-    remove_list = list(remove or [])
-
-    # Resolve every topping reference up-front so we fail fast with a useful
-    # name rather than mid-emission with a numeric id.
-    removes: list[Topping] = [_resolve_topping(cat, t) for t in remove_list]
-    adds: list[Topping] = [_resolve_topping(cat, t) for t in add_list]
-    extras: list[Topping] = [_resolve_topping(cat, t) for t in extra_list]
-
-    default_topping_ids = {abs(p) for p in it.Parts}
-    for t in removes:
-        if t.ID not in default_topping_ids:
-            raise PagliacciError(
-                f"topping {t.Name!r} (id={t.ID}) is not a default of "
-                f"{it.Name!r}; cannot remove what isn't there"
-            )
-
-    for t in extras:
-        if not t.Double:
-            raise PagliacciError(
-                f"topping {t.Name!r} (id={t.ID}) cannot be added EXTRA "
-                f"(Double=False on this topping)"
-            )
-
-    # Wire emission order: removes first (negative IDs), then adds (single
-    # entries), then extras (doubled entries). The pricing engine doesn't
-    # appear to care about order, but a stable order makes diffing easier.
-    toppings: list[int] = []
-    toppings.extend(-t.ID for t in removes)
-    toppings.extend(t.ID for t in adds)
-    for t in extras:
-        toppings.extend([t.ID, t.ID])
+    toppings = _emit_side_toppings(
+        cat, it,
+        add=list(add or []),
+        extra=list(extra or []),
+        remove=list(remove or []),
+    )
 
     return OrderLine(
         Pos=0,
@@ -201,11 +174,16 @@ def _emit_side_toppings(
                 f"(Double=False on this topping)"
             )
 
+    # Wire emission order: removes first (negative IDs), then adds (single
+    # entries), then extras. The pricing engine doesn't care about order, but
+    # a stable order makes diffing easier. A recipe topping is already on the
+    # pie once, so EXTRA of it is one more entry; sending it twice is refused
+    # with HTTP 400 "<topping> is used too many times".
     out: list[int] = []
     out.extend(-t.ID for t in removes)
     out.extend(t.ID for t in adds)
     for t in extras:
-        out.extend([t.ID, t.ID])
+        out.extend([t.ID] if t.ID in default_topping_ids else [t.ID, t.ID])
     return out
 
 

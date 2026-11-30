@@ -82,6 +82,9 @@ def test_price_order_carryout_defaults_building_to_store(
     sent = json.loads(httpx_mock.get_request().content)
     assert sent["Building"] == 381
     assert sent["Delivery"] is False
+    # Carryout quotes without Store are refused: "A valid store location is needed".
+    assert sent["Store"] == 381
+    assert sent["DelType"] == "PICK"
     assert sent["Lines"][0]["Cat"] == 46
 
 

@@ -84,6 +84,7 @@ def test_build_submit_request_pickup_strips_delivery_fields() -> None:
     )
     assert req.Delivery is False
     assert req.DelType == "PICK"
+    assert req.Store == 381
     assert req.AltPhone == ""
     assert req.Guide == ""
     assert req.IsTimed is False

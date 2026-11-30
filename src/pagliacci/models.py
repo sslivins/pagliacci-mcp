@@ -221,6 +221,9 @@ class OrderRequest(_Lenient):
     DelType: str = "CAR"
     Building: int
     """Store ID for carryout quotes; delivery-building ID for delivery."""
+    Store: int | None = None
+    """Pickup store ID. Carryout quotes without it are refused with HTTP 400
+    "A valid store location is needed to calculate order prices."."""
     Lines: list[OrderLine]
     Slices: list[Any] = Field(default_factory=list)
     RewardValue: float = 0
@@ -329,6 +332,8 @@ class OrderSubmitRequest(_Lenient):
     """``"CAR"`` for delivery; ``"PICK"`` for pickup."""
     Building: int
     """Saved-building ID for delivery; store ID for pickup."""
+    Store: int | None = None
+    """Pickup store ID (set for pickup orders, like quotes)."""
     Guide: str = ""
     """Per-order driver instructions (free-form)."""
     TempAddress: bool = False

@@ -29,8 +29,9 @@ def price_order(
 
     req = OrderRequest(
         Delivery=delivery,
-        DelType="CAR",
+        DelType="CAR" if delivery else "PICK",
         Building=building,
+        Store=None if delivery else building,
         Lines=lines,
         Tip=tip,
     )

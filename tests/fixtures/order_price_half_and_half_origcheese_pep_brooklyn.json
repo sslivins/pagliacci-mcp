@@ -1,0 +1,36 @@
+{
+  "_capture": {
+    "as_of": "2026-05-06",
+    "endpoint": "POST https://pag-api.azurewebsites.net/api/OrderPrice",
+    "ui_state": "half-and-half pizza, Side1 = Original Cheese (item 69, Cat=1) + Pepperoni (topping 135), Side2 = Brooklyn Bridge specialty (item 114), Size=3 (17\"). Quoted subtotal $33.99 in cart.",
+    "pricing_observed": "Original Cheese 17\" = $26.99, Brooklyn Bridge 17\" = $36.99, plain half-and-half = $31.99 (= exact average), with 1 pepperoni on Side1 = $33.99 (delta $2 = half a $4 whole-pizza topping). One data point only; avg-vs-max rule needs second combo to confirm.",
+    "notes": [
+      "Side1/Side2 are sibling OBJECTS on the OrderLine, not entries in a Sides[] array.",
+      "Each side has its own MenuItem + Toppings[].",
+      "Cat and Size live at the line level (shared across both sides). The SPA does not allow mixed sizes/categories.",
+      "No top-level MenuItem on a half-and-half OrderLine; the line is identified entirely by Side1.MenuItem + Side2.MenuItem.",
+      "Building (100001) is the saved delivery address ID, not the store ID."
+    ]
+  },
+  "request": {
+    "Delivery": true,
+    "DelType": "CAR",
+    "Lines": [
+      {
+        "Pos": 0,
+        "Qty": 1,
+        "Cat": 1,
+        "Size": 3,
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {"MenuItem": 69, "Toppings": [135]},
+        "Side2": {"MenuItem": 114, "Toppings": []}
+      }
+    ],
+    "Slices": [],
+    "RewardValue": 0,
+    "DiscountList": [],
+    "Tip": 0,
+    "Building": 100001
+  }
+}
